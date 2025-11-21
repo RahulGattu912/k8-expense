@@ -1,0 +1,45 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: mysql
+  namespace: expense
+  # Labels for the deployment
+  labels:
+    app: mysql
+    tier: mysql
+    project: expense
+spec:
+  # for database 1 is enough
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+      tier: mysql
+      project: expense
+  # Pod template
+  template:
+    metadata:
+      labels:
+        app: mysql
+        tier: mysql
+        project: expense
+    spec:
+      containers:
+        - name: mysql
+          image: joindevops/mysql:1.0.0
+---
+# service for mysql and backend. since this will be internal only, we use ClusterIP
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+spec:
+  selector:
+    app: mysql
+    tier: mysql
+    project: expense
+  ports:
+    - protocol: TCP
+      port: 3306 # Service Port
+      targetPort: 3306 # Container Port
+  type: ClusterIP

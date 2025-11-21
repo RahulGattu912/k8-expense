@@ -1,0 +1,46 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: frontend
+  namespace: expense
+  # Labels for the deployment
+  labels:
+    app: frontend
+    tier: frontend
+    project: expense
+spec:
+  # for database 1 is enough
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+      tier: frontend
+      project: expense
+  # Pod template
+  template:
+    metadata:
+      labels:
+        app: frontend
+        tier: frontend
+        project: expense
+    spec:
+      containers:
+        - name: frontend
+          image: joindevops/frontend:1.2.0
+---
+# this will be internal only, we use ClusterIP. we need not to expose it outside
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  # we need to expose it outside, so we use LoadBalancer
+  type: LoadBalancer
+  selector:
+    app: frontend
+    tier: frontend
+    project: expense
+  ports:
+    - protocol: TCP
+      port: 80 # Service Port
+      targetPort: 80 # Container Port
