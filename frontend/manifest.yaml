@@ -9,7 +9,6 @@ metadata:
     tier: frontend
     project: expense
 spec:
-  # for database 1 is enough
   replicas: 1
   selector:
     matchLabels:
